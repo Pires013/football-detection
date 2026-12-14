@@ -18,11 +18,13 @@ while True:
     escala = 720 / frame.shape[0]
     frame = cv2.resize(frame, None, fx=escala, fy=escala)
 
-    resultado = modelo(frame, classes=[0, 32], conf=0.25, imgsz=1280, verbose=False)[0]
+    resultado = modelo.track(frame, persist=True, classes=[0, 32],
+                             conf=0.25, imgsz=1280, verbose=False)[0]
 
     for caixa in resultado.boxes:
-        x1, y1, x2, y2 = map(int, caixa.xyxy[0])   
-        nome = modelo.names[int(caixa.cls[0])]
+        x1, y1, x2, y2 = map(int, caixa.xyxy[0])
+        numero = int(caixa.id[0]) if caixa.id is not None else -1
+        nome = f"{modelo.names[int(caixa.cls[0])]} #{numero}"
         conf = float(caixa.conf[0])                
 
         cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
